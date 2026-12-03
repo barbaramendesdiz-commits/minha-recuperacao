@@ -46,7 +46,14 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
 document.addEventListener('input',e=>{if(e.target.dataset.diary){state.diary[e.target.dataset.diary]=e.target.value;save()}});document.addEventListener('change',async e=>{let t=e.target;if(t.dataset.check){state.checks[t.dataset.check]=t.checked;save();let pos=scrollY;render();scrollTo(0,pos)}else if(t.dataset.qcheck){let q=state.questions.find(q=>q.id===t.dataset.qcheck);if(q)q.done=t.checked;save();render()}else if(t.id==='diarydate'&&t.value){selected=t.value;render()}else if(t.id==='backupfile'&&t.files[0]){try{let x=JSON.parse(await t.files[0].text());if(!x||!Array.isArray(x.custom)||!Array.isArray(x.questions)||typeof x.diary!=='object'||typeof x.checks!=='object')throw Error();if(confirm('Substituir os dados atuais pelo backup?')){state=x;save();render()}}catch{alert('Backup inválido.')}}});
 document.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);if(e.target.id==='taskform'){let id=f.get('id')||uid(),x={id,day:f.get('day'),time:f.get('time'),cat:f.get('cat'),title:f.get('title').trim(),detail:f.get('detail'),task:f.has('task')};if(!x.title)return;state.custom=state.custom.filter(a=>a.id!==id);state.custom.push(x);selected=x.day;month=selected.slice(0,7);tab='Agenda';filter='Todas';save();render()}else if(e.target.id==='qform'){let t=f.get('text').trim();if(t)state.questions.push({id:uid(),day:f.get('day'),text:t,done:false});save();render()}});
 // Firebase: cole aqui o objeto firebaseConfig fornecido pelo console.
-const firebaseConfig = { apiKey:'', authDomain:'', projectId:'', appId:'' };
+const firebaseConfig = {
+  apiKey: "AIzaSyDJkCNBqNVgDfbvxtHoutTmZEqxGY8u1Fs",
+  authDomain: "minha-recuperaca.firebaseapp.com",
+  projectId: "minha-recuperaca",
+  storageBucket: "minha-recuperaca.firebasestorage.app",
+  messagingSenderId: "934080764170",
+  appId: "1:934080764170:web:f82828974087a6d2b942f3"
+};
 let cloudDb, cloudAuth, cloudUser, cloudApi, stopState, stopPhotos, cloudReady=false, timer, dirty=false, photos={}, compareA='2026-12-09',compareB=today(),compareAngle='Frente';
 const angles=['Frente','Lateral direita','Lateral esquerda','Costas','Livre'];
 function photoPanel(s){return `<h3>Fotos do dia</h3><small>Não retire curativos ou cinta para fotografar sem autorização. Fotos privadas após login.</small><div class="photogrid">${angles.map(a=>{let k=s+'|'+a,p=photos[k];return `<div><b>${a}</b>${p?`<img src="${p.data}" alt="${a}"><button data-phdel="${k}">Excluir</button>`:''}<input type="file" accept="image/*" data-photo="${k}" ${cloudReady?'':'disabled'}></div>`}).join('')}</div>`}
